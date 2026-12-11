@@ -2,8 +2,8 @@
  * NejiQuad Arduino Uno ファーム(暫定版)の設定値。
  *
  * スロットの意味は XIAO STM32C5 版(firmware/xiao-stm32c5_nejiquad/src/config.h)と同じにしてあり、
- * PC 側は同じプロファイル nejiquad_stm32c5 と nejiquad_hardware がそのまま使える。
- * スロットを変えるときは STM32C5 版・ros2can/device_profiles.py の make_nejiquad_profile()・
+ * PC 側は ros2can の GUI と nejiquad_hardware がそのまま使える。
+ * スロットを変えるときは STM32C5 版・ros2can/nejiquad_model.py・
  * nejiquad_ros2 の ros2can_slots.hpp もそろえること。
  */
 #ifndef NEJIQUAD_UNO_CONFIG_H_

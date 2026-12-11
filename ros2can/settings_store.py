@@ -6,7 +6,7 @@
      チーム全体で共有したい既定値はここを編集する)
   3. ~/.config/ros2can/settings.yaml (GUIの「設定」ダイアログで保存する
      ユーザーローカルの上書き。リポジトリの外にあるため Git の追跡対象には
-     ならない。device_profiles.py のカスタムプロファイル保存と同じ方式)
+     ならない)
   4. ROS 2 パラメータ (--ros-args -p や launch の parameters=[...] で明示的に
      渡された値。RosBackend._load_hardware_config_from_params が
      declare_parameter の default に load_settings() の結果を渡すことで、
@@ -33,14 +33,10 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "probe_settle_sec": 0.5,
     # serial_tx_[ID] の途絶タイムアウト[s]。0で無効(ros_backend.py参照)。
     "tx_watchdog_sec": 0.0,
-    # device_id とプロファイルキーの対応表。"device_id:profile_key" 形式の文字列の
-    # リスト (ROS 2 パラメータは辞書型を直接扱えないため文字列配列で表現する)。
-    # 新規デバイス検出時、ここに載っているdevice_idはそのプロファイルを初期選択する。
-    # 例: ["101:cubemars_ak_driver", "102:robomas_driver"]
-    "device_profile_map": [],
-    # firmware_dialog.py が最後に選択したテンプレートプロジェクトのパス
-    # (実行環境ごとに異なるため config/ros2can.yaml には持たせない)。
-    "firmware_template_dir": "",
+    # GUI が操作する NejiQuad の DEVICE_ID(ファームの DEVICE_ID と同じ)
+    "device_id": 50,
+    # キャリブレーションファイル(nejiquad_bringup/config/calibration.yaml)。空なら GUI で選ぶ
+    "calibration_file": "",
 }
 
 
@@ -107,19 +103,3 @@ def reset_user_settings() -> None:
     path = user_settings_path()
     if os.path.exists(path):
         os.remove(path)
-
-
-def parse_device_profile_map(raw: Any) -> Dict[int, str]:
-    """device_profile_map設定 (["101:cubemars_ak_driver", ...] 形式) を
-    {device_id: profile_key} の辞書に変換する。"id:key" の形になっていない要素は無視する。"""
-    result: Dict[int, str] = {}
-    for entry in raw or []:
-        if not isinstance(entry, str) or ":" not in entry:
-            continue
-        id_part, _, key_part = entry.partition(":")
-        id_part = id_part.strip()
-        key_part = key_part.strip()
-        if not id_part.isdigit() or not key_part:
-            continue
-        result[int(id_part)] = key_part
-    return result

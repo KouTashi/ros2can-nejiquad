@@ -5,9 +5,9 @@ Arduino Uno で動かすためのファームです(このフォーク専用)。
 Uno を ros2can のホストとして USB シリアルで Pi 5 に直結し(CAN は使わない)、受けた指令を
 PCA9685 で DS3218 サーボ 12 本に出します。
 
-- PlatformIO + Arduino(`atmelavr` / `uno`)。GUI の「ファーム生成」の対象外です。設定は `src/config.h`。
+- PlatformIO + Arduino(`atmelavr` / `uno`)。設定は `src/config.h`。
 - スロットは XIAO STM32C5 版(`../xiao-stm32c5_nejiquad/README.md` §3)と同じなので、PC 側は
-  プロファイル `nejiquad_stm32c5` と `nejiquad_hardware` をそのまま使えます(デバイス ID 50)。
+  ros2can の GUI と `nejiquad_hardware` をそのまま使えます(デバイス ID 50)。
 - **Uno には IMU が無い**ので、帰還の姿勢は単位クォータニオン(w = 10000)、角速度・加速度・電圧は 0 で、
   flags の bit3(IMU 異常)を常に立てます。
 

@@ -4,21 +4,21 @@
   <name>ros2can</name>
   <version>0.0.0</version>
   <description>
-    xiao_esp32_s3_smd_serial_bridge (CANバスで複数マイコンをホストする serial_bridge
-    ファームウェア) 専用のスタンドアローンGUI。serial_bridge の後継として、
-    シリアルポートのスキャン・専有・フレーム送受信を自前で行う。
-    ホスト機の DEVICE_ID を選び、CANバス上の各ノード(マイコン)を選択して
-    アクチュエータへ直接指令値を送信したり、センサ値をリアルタイム表示する。
+    4足ロボット NejiQuad 専用の ros2can(RRST-NHK-Project/ros2can のフォーク)。
+    USB シリアルでマイコンと ros2can フレームをやり取りし、serial_tx_[ID] / serial_rx_[ID]
+    として ROS 2 に出す。GUI で関節の角度操作・キャリブレーション・状態表示ができる。
   </description>
   <maintainer email="tashikou1682@gmail.com">dev</maintainer>
   <license>MIT</license>
-  <url type="repository">https://github.com/RRST-NHK-Project/ros2can</url>
-  <url type="bugtracker">https://github.com/RRST-NHK-Project/ros2can/issues</url>
+  <url type="repository">https://github.com/KouTashi/ros2can-nejiquad</url>
+  <url type="bugtracker">https://github.com/KouTashi/ros2can-nejiquad/issues</url>
 
   <buildtool_depend>ament_python</buildtool_depend>
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_srvs</exec_depend>
   <exec_depend>python3-pyqt5</exec_depend>
   <exec_depend>python3-serial</exec_depend>

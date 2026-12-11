@@ -42,17 +42,15 @@ setup(
         ('share/' + package_name + '/launch', ['launch/ros2can.launch.py']),
         ('share/' + package_name + '/config', ['config/ros2can.yaml']),
         ('share/' + package_name + '/resources',
-         ['resources/logo.png', 'resources/soki_logo.png', 'resources/git_version.txt',
-          'resources/style.qss']),
+         ['resources/git_version.txt', 'resources/style.qss']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='dev',
     maintainer_email='tashikou1682@gmail.com',
     description=(
-        'xiao_esp32_s3_smd_serial_bridge (CANバス複数マイコン対応) 専用のスタンドアローンGUI。'
-        'serial_bridge の後継として自前でシリアル通信を行い、'
-        'CANノードを選択してアクチュエータへの指令値を直接送信し、センサ値を表示する。'
+        '4足ロボット NejiQuad 専用の ros2can。USB シリアルでマイコンと ros2can フレームを'
+        'やり取りし、関節の角度操作・キャリブレーション・状態表示の GUI を持つ。'
     ),
     license='MIT',
     tests_require=['pytest'],

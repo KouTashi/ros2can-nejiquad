@@ -5,8 +5,8 @@ Raspberry Pi 5 上の ros2can と USB CDC で ros2can フレームをやり取�
 基板上の PCA9685 で DS3218 サーボ 12 本を動かし、オンボード IMU の値を返します。
 
 - PlatformIO + Zephyr(Seeed 公式プラットフォーム `platform-seeedboards`、`framework-zephyr@~3.40400.0`)
-- GUI の「ファーム生成」の対象外です(生成機能は `xiao-esp32-s3_can2io` テンプレート専用)。設定は `src/config.h` を直接編集します。
-- ros2can 側のプロファイルは `nejiquad_stm32c5`(`ros2can/device_profiles.py` の `make_nejiquad_profile()`)。
+- 設定は `src/config.h` を直接編集します。
+- PC 側のスロットの解釈は `ros2can/nejiquad_model.py`。
 
 > ⚠ 実機ではまだ動かしていません(2026-12-11 時点。ビルドは GitHub Actions で確認)。
 > PCA9685 の配線(I2C アドレス、ch の割り当て、OE ピン)、サーボ電源の電圧監視の分圧比は、
@@ -37,7 +37,7 @@ PCA9685 の ch と TX スロットの対応は `PCA9685_CHANNEL_MAP`(既定は c
 
 ## 3. スロット
 
-PC 側プロファイル `nejiquad_stm32c5` と、nejiquad_ros2 の `nejiquad_hardware/ros2can_slots.hpp` と
+PC 側 `ros2can/nejiquad_model.py` と、nejiquad_ros2 の `nejiquad_hardware/ros2can_slots.hpp` と
 `docs/ros2can_slots.md` に同じ表があります。**変えるときは全部合わせてください。**
 
 TX(PC → マイコン、`serial_tx_50`)

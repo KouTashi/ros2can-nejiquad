@@ -1,7 +1,7 @@
 /*
  * NejiQuad XIAO STM32C5 ファームの設定値。
  *
- * スロットの意味は PC 側 ros2can/device_profiles.py の make_nejiquad_profile() と
+ * スロットの意味は PC 側 ros2can/nejiquad_model.py と
  * nejiquad_ros2 の nejiquad_hardware/ros2can_slots.hpp と二重定義になっている。
  * 片方を変えたら必ず両方を合わせること(コンパイルは通るのに実機でスロットがずれる)。
  */

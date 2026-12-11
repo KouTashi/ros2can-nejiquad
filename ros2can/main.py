@@ -1,4 +1,4 @@
-"""ros2can エントリポイント。
+"""ros2can(NejiQuad 専用版)エントリポイント。
 
 Qt のイベントループをメインループとし、QTimer から高頻度に
 `RosBackend.spin_once()` を呼び出すことで ROS のコールバックを
@@ -25,18 +25,17 @@ from typing import List, Optional
 import rclpy
 from rclpy.utilities import remove_ros_args
 from PyQt5.QtCore import QCoreApplication, QTimer
-from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QApplication
 
 from .ros_backend import RosBackend
 from .main_window import MainWindow
 from .console_ui import ConsoleUi
-from .app_info import app_icon_pixmap, ensure_desktop_entry_installed, stylesheet_text
+from .app_info import stylesheet_text
 
 SPIN_INTERVAL_MS = 10
 PUBLISH_INTERVAL_MS = 50   # ダイレクト送信が有効なデバイスへの周期送信 (20Hz)
 HARDWARE_SERVICE_MS = 10   # シリアルリンクの読み書きサービス周期
-SIMULATOR_SERVICE_MS = 50  # デバッグ用仮想デバイスのTX->RXループバック周期 (20Hz、実機のRXを模す)
+SIMULATOR_SERVICE_MS = 20  # 仮想デバイス(実機なし)が帰還を返す周期 (50Hz、実機と同じ)
 TOPIC_RESCAN_MS = 1000     # --nogui時のトピック相乗り自動検出周期 (main_window.pyと同一)
 CONSOLE_RENDER_MS = 100    # --nogui時のダッシュボード再描画周期 (serial_bridgeのkGraphicalUiFrameMsと同一)
 
@@ -58,21 +57,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     rclpy.init(args=raw_argv)
 
     app = QCoreApplication(sys.argv) if args.nogui else QApplication(sys.argv)
-    app.setApplicationName("ros2can")
+    app.setApplicationName("ros2can-nejiquad")
 
     if not args.nogui:
         app.setStyle('Fusion')
         app.setStyleSheet(stylesheet_text())
-        icon_pixmap = app_icon_pixmap()
-        if icon_pixmap is not None:
-            # Ubuntu の上部バー/ドック/Alt-Tab はウィンドウ単位ではなく
-            # アプリケーション単位のアイコンを見るため、ここでも設定する。
-            app.setWindowIcon(QIcon(icon_pixmap))
-        # Wayland ではウィンドウ自体はアイコンを持てず、コンポジタは
-        # ここで名乗る app_id と同名の .desktop の Icon= を見て表示アイコンを
-        # 決めるため、実ファイルを用意した上でその desktop file id を名乗る。
-        desktop_id = ensure_desktop_entry_installed()
-        app.setDesktopFileName(desktop_id)
 
     backend = RosBackend()
 

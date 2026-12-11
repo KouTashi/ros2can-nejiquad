@@ -1,6 +1,6 @@
 theme: jekyll-theme-cayman
-title: ros2can マニュアル
-description: RRST NHKプロジェクト — ros2can GUIのマニュアル
+title: ros2can-nejiquad マニュアル
+description: 4足ロボット NejiQuad 用 ros2can のマニュアル
 lang: ja
 show_downloads: false
 permalink: pretty

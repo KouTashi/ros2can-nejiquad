@@ -1,4 +1,4 @@
-# NejiQuad 用ファーム(XIAO STM32C5 版・Arduino Uno 暫定版)のビルド確認(書き込みはしない)
+# NejiQuad 用ファーム(XIAO STM32C5 版・Arduino Uno 暫定版)のビルド確認と Python のテスト(書き込みはしない)
 name: nejiquad-firmware
 
 on:
@@ -6,7 +6,8 @@ on:
     paths:
       - "firmware/xiao-stm32c5_nejiquad/**"
       - "firmware/arduino-uno_nejiquad/**"
-      - "test/test_nejiquad_firmware_frame.py"
+      - "test/**"
+      - "ros2can/**"
       - ".github/workflows/nejiquad-firmware.yml"
   pull_request:
     paths:
@@ -39,7 +40,8 @@ jobs:
         with:
           name: ${{ matrix.project }}
           path: firmware/${{ matrix.project }}/.pio/build/*/firmware.*
-      - name: フレーム処理の互換テスト
+      - name: Python のテスト(Qt/ROS 非依存の部分)
+        if: matrix.project == 'xiao-stm32c5_nejiquad'
         run: |
-          pip install pytest
-          python -m pytest test/test_nejiquad_firmware_frame.py -v
+          pip install pytest pyyaml
+          python -m pytest test/ -v

@@ -41,13 +41,14 @@ def make_backend(tmp_path, monkeypatch):
 def test_no_parameters_uses_defaults(make_backend):
     backend = make_backend()
     assert backend.hardware.config.excluded_ports == set()
-    assert backend.device_profile_map == {}
+    assert backend.target_device_id == 50
+    assert backend.calibration_file == ""
 
 
 def test_bundled_yaml_with_empty_lists_starts(make_backend):
     backend = make_backend("--params-file", BUNDLED_YAML)
     assert backend.hardware.config.excluded_ports == set()
-    assert backend.device_profile_map == {}
+    assert backend.target_device_id == 50
 
 
 def test_values_from_params_file_are_applied(make_backend, tmp_path):
@@ -56,11 +57,13 @@ def test_values_from_params_file_are_applied(make_backend, tmp_path):
         f"{NODE_NAME}:\n"
         "  ros__parameters:\n"
         '    excluded_ports: ["/dev/ttyUSB9"]\n'
-        '    device_profile_map: ["201:damiao_driver"]\n',
+        '    device_id: 51\n'
+        '    calibration_file: "/tmp/cal.yaml"\n',
         encoding="utf-8")
     backend = make_backend("--params-file", str(params))
     assert backend.hardware.config.excluded_ports == {"/dev/ttyUSB9"}
-    assert backend.device_profile_map == {201: "damiao_driver"}
+    assert backend.target_device_id == 51
+    assert backend.calibration_file == "/tmp/cal.yaml"
 
 
 def test_empty_list_in_params_file_keeps_user_setting(make_backend, tmp_path):

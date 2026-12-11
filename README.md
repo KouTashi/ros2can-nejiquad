@@ -1,77 +1,37 @@
-# **ros2can-nejiquad**
+# ros2can-nejiquad
 
-> 4足ロボット [NejiQuad](https://github.com/KouTashi/nejiquad_ros2) 用に
-> [RRST-NHK-Project/ros2can](https://github.com/RRST-NHK-Project/ros2can) をフォークしたものです。
-> 本家からの変更点:
-> - NejiQuad(XIAO STM32C5 + PCA9685 + DS3218 x12 + IMU)用のデバイスプロファイル `nejiquad_stm32c5` を追加
->   (スロット表は nejiquad_ros2 の `docs/ros2can_slots.md`)
-> - XIAO STM32C5 用ファームウェア `firmware/xiao-stm32c5_nejiquad/` を追加(PlatformIO + Zephyr、GUIのファーム生成の対象外)
-> - 基板ができるまでの暫定版として Arduino Uno + PCA9685 用ファーム `firmware/arduino-uno_nejiquad/` を追加(スロットは同じ)
->
-> ROS パッケージ名は本家と同じ `ros2can` のままです(本家の更新を取り込みやすくするため)。
+4足ロボット [NejiQuad](https://github.com/KouTashi/nejiquad_ros2) 専用の ros2can です。
+[RRST-NHK-Project/ros2can](https://github.com/RRST-NHK-Project/ros2can)(MIT)をフォークし、
+NejiQuad に関係ない機能を外して、サーボ 12 本の操作とキャリブレーションの画面にしました。
 
----
+- USB シリアルのマイコン(XIAO STM32C5 / Arduino Uno)を自動で見つけ、`serial_tx_50` / `serial_rx_50` として ROS 2 に出す
+- GUI: 関節ごとの角度操作(可動域制限あり、無視もできる)、キャリブレーション(中立・向き・範囲を決めて保存)、
+  状態・IMU の表示、E-STOP
+- ジョイスティック: `joy` → 歩行指令 `cmd_vel`、胴体姿勢 `body_pose`
+- ファーム: `firmware/xiao-stm32c5_nejiquad/`(PlatformIO + Zephyr)、`firmware/arduino-uno_nejiquad/`(暫定)
 
-# **ros2can**
+ROS パッケージ名は本家と同じ `ros2can` です。
 
-> 📖 マニュアル(GitHub Pages): https://rrst-nhk-project.github.io/ros2can/
-> （初めての方は [クイックスタート](https://rrst-nhk-project.github.io/ros2can/quickstart) がおすすめです）
-> 内部の処理の流れ（スレッド/タスク構成、シリアル/CANプロトコル詳細等）は
-> [技術マニュアル（内部実装編）](https://rrst-nhk-project.github.io/ros2can/internals) を参照してください。
+📖 マニュアル: [docs/index.md](docs/index.md) / 内部実装: [docs/internals.md](docs/internals.md)
 
-> 本パッケージは [serial_bridge](https://github.com/RRST-NHK-Project/serial_bridge) の後継です。
-> serial_bridgeとの比較（配線・GUI・対応アクチュエータ等）は
-> マニュアルの[1.1 serial_bridgeとの比較](https://rrst-nhk-project.github.io/ros2can/#11-serial_bridgeとの比較)を参照してください。
+## 使い方
 
-## 概要
-
-`ros2can` は、CANバス経由でマイコン（ロボマス・CubeMars AKシリーズ等）を直接操作できる
-ROS 2 GUIパッケージです。機能・使い方の詳細は上記マニュアルを参照してください。
-
-## インストールと起動
+nejiquad_ros2 の `nejiquad.repos` で取り込まれます。単体なら:
 
 ```bash
-sudo apt install python3-pyqt5 python3-serial
-
-cd ~/ros2_ws
-colcon build --packages-select ros2can
-source install/setup.bash
-
-ros2 run ros2can ros2can
-# または（config/ros2can.yaml のパラメータを読み込む場合）
-ros2 launch ros2can ros2can.launch.py
+cd ~/ros2_ws/src && git clone https://github.com/KouTashi/ros2can-nejiquad.git
+cd ~/ros2_ws && rosdep install --from-paths src --ignore-src -y --skip-keys ament_python
+colcon build --symlink-install --packages-select ros2can && source install/setup.bash
+ros2 launch ros2can ros2can.launch.py      # GUI
+ros2 run ros2can ros2can --nogui           # GUI なし
 ```
 
-Ubuntu 24.04 LTS + ROS 2 Jazzy を前提としています。`/dev/ttyUSB*` /
-`/dev/ttyACM*` を使うには `dialout` グループへの追加が必要です（初回のみ、
-反映には再ログインが必要）。
+## テスト
 
 ```bash
-sudo usermod -aG dialout $USER
+python -m pytest test/
 ```
 
-同一マシンで `serial_bridge` を併用する場合の排他制御・設定については、
-マニュアルの[3.1 serial_bridgeとの併用について](https://rrst-nhk-project.github.io/ros2can/#31-serial_bridge-との併用について)
-を参照してください。
+## ライセンス
 
-## ディレクトリ構成
-
-| パス | 説明 |
-|:---|:---|
-| `ros2can/` | GUI本体のソース（`main`, `main_window`, `device_panel`, `hardware_manager`, `ros_backend`, `frame_codec` 等） |
-| `config/` | ROS 2 パラメータファイル（`ros2can.yaml`） |
-| `launch/` | ランチファイル（`ros2can.launch.py`） |
-| `resources/` | ロゴ・スタイルシート・バージョン情報（`logo.png`, `soki_logo.png`, `style.qss`, `git_version.txt`） |
-| `firmware/xiao-esp32-s3_can2io/` | CANノード側マイコンファームウェア（PlatformIO） |
-| `firmware/b-g431-esc1_can2io/` | FOCモータ用CANノードファームウェア（PlatformIO） |
-| `test/` | ユニットテスト（`test_counter_unwrapper.py` 等） |
-
----
-
-## About
-<img src="https://www.rrst.jp/img/logo.png" alt="Logo" height="60"><br>
-立命館大学 ロボット技術研究会, RRST, NHKプロジェクト（2024–2026）<br><br>
-
-<img src="resources/soki_logo.png" alt="soki Logo" height="60"><br>
-キャチロボ2026, 創機立動<br>
-
+MIT(本家の著作権表示は LICENSE に残しています)
