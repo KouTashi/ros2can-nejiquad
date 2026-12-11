@@ -933,6 +933,78 @@ def make_robstride_profile(
     )
 
 
+# ================= NejiQuad (XIAO STM32C5) =================
+
+NEJIQUAD_JOINTS = (
+    "FL hip_roll", "FL hip_pitch", "FL knee",
+    "FR hip_roll", "FR hip_pitch", "FR knee",
+    "RL hip_roll", "RL hip_pitch", "RL knee",
+    "RR hip_roll", "RR hip_pitch", "RR knee",
+)
+
+NEJIQUAD_FLAGS_NOTE = (
+    "bit0=PWM有効、bit1=指令途絶で停止中(一度モード0を送るまで再開しない)、"
+    "bit2=サーボ電源の低電圧、bit3=IMUエラー、bit4=PCA9685エラー"
+)
+
+
+def make_nejiquad_profile(
+    key: str = "nejiquad_stm32c5",
+    name: str = "NejiQuad (XIAO STM32C5, DS3218 x12 + IMU)",
+) -> DeviceProfile:
+    """4足ロボット NejiQuad の XIAO STM32C5 用プロファイル(フォーク ros2can-nejiquad で追加)。
+
+    ノード/スロット分配は行わず、STM32C5 が USB シリアルで直接このフレームを話す。
+    サーボ12個は STM32 から I2C で PCA9685 を駆動する。
+    [KouTashi/nejiquad_ros2 の docs/ros2can_slots.md と
+     nejiquad_hardware/include/nejiquad_hardware/ros2can_slots.hpp と一致させること]
+
+    サーボ指令はパルス幅[us]。角度への換算と個体差の補正は ROS 側
+    (nejiquad_bringup/config/calibration.yaml)で行うので、ここでは生のパルス幅を扱う。
+    0 us はその ch の PWM 停止(脱力)。全スロット0 = 全脱力で、tx_watchdog/E-STOP と同じく安全側。
+    """
+    tx: List[ChannelDef] = []
+    rx: List[ChannelDef] = []
+
+    for i, joint in enumerate(NEJIQUAD_JOINTS):
+        tx.append(ChannelDef(i, joint, RAW_OUT, group="サーボ (PCA9685)",
+                             min=0, max=2500, unit="us",
+                             note="0=PWM停止。動かす時は500〜2500us。モード=1の時だけ出力される"))
+    tx.append(ChannelDef(12, "モード", ENUM_OUT, group="サーボ (PCA9685)",
+                         options=[(0, "脱力"), (1, "有効")],
+                         note="全ゼロ=脱力(安全側)。指令途絶で止まった後は、一度0を送るまで1を送っても動かない"))
+
+    group_imu = "IMU (LSM6DS3TR-C)"
+    for k, axis in enumerate(("w", "x", "y", "z")):
+        rx.append(ChannelDef(k, f"quat {axis}", READOUT, group=group_imu,
+                             scale=0.0001, decimals=4))
+    for k, axis in enumerate(("x", "y", "z")):
+        rx.append(ChannelDef(4 + k, f"gyro {axis}", READOUT, group=group_imu,
+                             scale=0.001, unit="rad/s", decimals=3))
+    for k, axis in enumerate(("x", "y", "z")):
+        rx.append(ChannelDef(7 + k, f"accel {axis}", READOUT, group=group_imu,
+                             scale=0.01, unit="m/s^2", decimals=2))
+    rx.append(ChannelDef(10, "サーボ電源", READOUT, group="状態",
+                         scale=0.001, unit="V", decimals=2))
+    rx.append(ChannelDef(11, "flags", RAW_IN, group="状態", note=NEJIQUAD_FLAGS_NOTE))
+
+    tx = _fill_remaining(tx, _raw_out)
+    rx = _fill_remaining(rx, _raw_in)
+
+    return DeviceProfile(
+        key=key,
+        name=name,
+        description=(
+            "NejiQuad用。XIAO STM32C5 が DS3218 x12(PCA9685経由)とオンボードIMUを扱う。"
+            "指令0-11=サーボのパルス幅[us](0=停止)、12=モード(0脱力/1有効)。"
+            "帰還0-3=姿勢クォータニオン、4-6=角速度、7-9=加速度、10=サーボ電源電圧、11=状態フラグ。"
+            "PCからの指令が途絶えるとSTM32が脱力させて止め、一度モード0を受けるまで再始動しない。"
+        ),
+        tx=tx,
+        rx=rx,
+    )
+
+
 def _build_builtin_profiles() -> "dict[str, DeviceProfile]":
     profiles: List[DeviceProfile] = [
         make_can_host_profile(),
@@ -944,6 +1016,7 @@ def _build_builtin_profiles() -> "dict[str, DeviceProfile]":
         make_cubemars_profile(),
         make_damiao_profile(),
         make_robstride_profile(),
+        make_nejiquad_profile(),
         make_generic_raw_profile(),
     ]
     return {p.key: p for p in profiles}

@@ -1,3 +1,16 @@
+# **ros2can-nejiquad**
+
+> 4足ロボット [NejiQuad](https://github.com/KouTashi/nejiquad_ros2) 用に
+> [RRST-NHK-Project/ros2can](https://github.com/RRST-NHK-Project/ros2can) をフォークしたものです。
+> 本家からの変更点:
+> - NejiQuad(XIAO STM32C5 + PCA9685 + DS3218 x12 + IMU)用のデバイスプロファイル `nejiquad_stm32c5` を追加
+>   (スロット表は nejiquad_ros2 の `docs/ros2can_slots.md`)
+> - XIAO STM32C5 用ファームウェアを追加予定
+>
+> ROS パッケージ名は本家と同じ `ros2can` のままです(本家の更新を取り込みやすくするため)。
+
+---
+
 # **ros2can**
 
 > 📖 マニュアル(GitHub Pages): https://rrst-nhk-project.github.io/ros2can/
