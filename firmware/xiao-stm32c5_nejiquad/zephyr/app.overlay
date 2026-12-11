@@ -1,0 +1,23 @@
+/*
+ * NejiQuad 用の devicetree 変更。
+ *
+ * - コンソール/シェル: 既定は USB CDC だが、CDC は ros2can のバイナリフレーム専用にするため
+ *   usart1(D6=PA9 TX / D7=PA10 RX)へ移す。デバッグ時は USB-UART を D6/D7 に繋ぐ。
+ * - i2c1(D4=PB7 SDA / D5=PB6 SCL): PCA9685 を繋ぐ。400kHz にして 12ch 書き込みを短くする。
+ * - サーボ電源の電圧監視: A0(PA0)= adc1 channel 0。分圧比は src/config.h。
+ */
+
+/ {
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+	};
+
+	zephyr,user {
+		io-channels = <&adc1 0>;
+	};
+};
+
+&i2c1 {
+	clock-frequency = <I2C_BITRATE_FAST>;
+};

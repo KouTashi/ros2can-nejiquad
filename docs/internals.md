@@ -399,6 +399,13 @@ CAN活動とシリアル活動を別々に記録し、優先順位付きで表�
 
 制御フロー: `loop()` 内で `motor.loopFOC()`(電流ループ) → `canTaskUpdate()`(CAN送受信) → `apply_rx()`(target_velocity反映) → `motor.move()`(速度ループ) → `update_tx()`(テレメトリ生成) → `statusLedUpdate()` の順に毎回実行されます。
 
+### 4a. ファームウェア: `xiao-stm32c5_nejiquad`（このフォークのみ）
+
+4足ロボット NejiQuad 用。XIAO STM32C5 + PlatformIO/Zephyr。CANは使わず、USB CDCで受けたフレームのスロット0-11を
+PCA9685（i2c1）のサーボパルス幅[µs]として出し、オンボードIMU（LSM6DS3TR-C）の姿勢・角速度・加速度とフラグを50Hzで返す。
+プロファイルは `nejiquad_stm32c5`。指令途絶（500ms）で全PWMを止めてラッチし、PCがmode 0を送るまで解除しない（起動直後もラッチ）。
+詳細は `firmware/xiao-stm32c5_nejiquad/README.md`。GUIのファーム生成の対象外。
+
 ---
 
 ## 5. エンドツーエンドのデータフロー
@@ -497,7 +504,8 @@ rxUpdated シグナル → DevicePanel.refresh_from_rx()（Monitor/Rawタブ更�
 
    **解除はPCが実際に0（脱力）を送った時だけ**。途絶は「0を受け取った」とは扱わない（以前はそう扱っていたため、通信が戻ると最後の指令で動き出し、Damiaoでは故障も自動で消していた）。Damiaoの故障の解除（ClearError）も解除後にだけ行う。また指令値の範囲もファーム側で守る（Damiao: 速度±`DAMIAO_MAX_VEL_RADPS`、角度±12rad、速さ上限0以下は無効。RobStride: 速度±`ROBSTRIDE_V_MAX_RADPS`、速度上限0以下は無効）。
    CAN送信の補助（Bus-Off復帰、ESP-IDFの送信停止 esp-idf#19068 対策）は両モード共通の `src/twai_util.cpp`。送信失敗の文字ログはシリアルに出さない（PCとのバイナリフレームが壊れるため）。
-8. **PC側の `tx_watchdog_sec`（既定は無効）**: 外部ノードからの `serial_tx_[ID]` が途絶えると0を送る（2.5節）。外部ノードが落ちた場合だけを防ぐ機能で、`ros2can` やPCが落ちた場合・USBが抜けた場合は防げない。この0は実際に送るので、7のラッチも解除する。
+8. **`xiao-stm32c5_nejiquad`（NejiQuad用、このフォークのみ）も止めてラッチする**: 起動直後と指令途絶（`CMD_TIMEOUT_MS` 500ms）で全サーボのPWMを止め、PCがmode 0を送るまで解除しない（4a節）。
+9. **PC側の `tx_watchdog_sec`（既定は無効）**: 外部ノードからの `serial_tx_[ID]` が途絶えると0を送る（2.5節）。外部ノードが落ちた場合だけを防ぐ機能で、`ros2can` やPCが落ちた場合・USBが抜けた場合は防げない。この0は実際に送るので、7・8のラッチも解除する。
 
 ---
 

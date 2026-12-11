@@ -1,0 +1,39 @@
+# NejiQuad 用 XIAO STM32C5 ファームのビルド確認(書き込みはしない)
+name: nejiquad-firmware
+
+on:
+  push:
+    paths:
+      - "firmware/xiao-stm32c5_nejiquad/**"
+      - "test/test_nejiquad_firmware_frame.py"
+      - ".github/workflows/nejiquad-firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/xiao-stm32c5_nejiquad/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/xiao-stm32c5_nejiquad/platformio.ini') }}
+      - name: PlatformIO を入れる
+        run: pip install platformio
+      - name: ビルド
+        working-directory: firmware/xiao-stm32c5_nejiquad
+        run: pio run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nejiquad-stm32c5-firmware
+          path: firmware/xiao-stm32c5_nejiquad/.pio/build/*/firmware.*
+      - name: フレーム処理の互換テスト
+        run: |
+          pip install pytest
+          python -m pytest test/test_nejiquad_firmware_frame.py -v

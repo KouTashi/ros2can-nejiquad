@@ -449,6 +449,7 @@ ros2 topic pub --once /zero_channel_request std_msgs/msg/Int32MultiArray \
 | `cubemars_ak_driver` | xiao-esp32-s3_can2io (MODE_CUBEMARS, CubeMars AKシリーズ x4) | ノード分配なし。独立デバイスとしてCubeMars AKシリーズ最大4台を直接制御。詳細は[9章](#9-cubemars-akシリーズmode_cubemars) |
 | `damiao_driver` | xiao-esp32-s3_can2io (MODE_DAMIAO, Damiao DM3520 x4) | ノード分配なし。1台6スロットで最大4台。詳細は[10a章](#10a-damiaorobstridemode_damiao--mode_robstride) |
 | `robstride_driver` | xiao-esp32-s3_can2io (MODE_ROBSTRIDE, RobStride EL05 x2) | ノード分配なし。1台8スロットで最大2台(20-23は診断)。詳細は[10a章](#10a-damiaorobstridemode_damiao--mode_robstride) |
+| `nejiquad_stm32c5` | NejiQuad (XIAO STM32C5 + PCA9685 サーボ x12 + IMU) | このフォークのみ。ファームは `firmware/xiao-stm32c5_nejiquad/`。スロット0-11=サーボパルス幅[µs]、12=mode。帰還は姿勢・角速度・加速度・電圧・フラグ |
 | `generic_raw` | 汎用 Raw (24スロット、CAN分配なし) | ホストのUARTフレーム24スロットをそのまま直接編集/表示する |
 
 ファームウェア側の `config.hpp` で `CAN_NODE_COUNT` / `CAN_SLOTS_PER_NODE`
