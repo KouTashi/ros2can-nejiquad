@@ -1,5 +1,6 @@
-"""NejiQuad 用 STM32C5 ファームのフレーム処理(firmware/xiao-stm32c5_nejiquad/src/frame.c)を
+"""NejiQuad 用ファームのフレーム処理(firmware/xiao-stm32c5_nejiquad/src/frame.c)を
 PC 側の ros2can/frame_codec.py と突き合わせるテスト。
+Arduino Uno 版(firmware/arduino-uno_nejiquad/src/frame.[ch])はそのコピーなので、同一であることも確かめる。
 
 プロトコルは PC 側とファーム側で独立実装なので(AGENTS.md)、ここで互換性を確かめる。
 C コンパイラが無い環境ではスキップする。
@@ -19,7 +20,7 @@ from ros2can.frame_codec import FrameParser, encode_frame
 FW_DIR = Path(__file__).resolve().parent.parent / "firmware" / "xiao-stm32c5_nejiquad"
 CC = shutil.which("cc") or shutil.which("gcc")
 
-pytestmark = pytest.mark.skipif(CC is None, reason="C コンパイラが無い")
+needs_cc = pytest.mark.skipif(CC is None, reason="C コンパイラが無い")
 
 
 @pytest.fixture(scope="module")
@@ -31,6 +32,14 @@ def harness(tmp_path_factory) -> Path:
         check=True,
     )
     return exe
+
+
+def test_uno_frame_copy_matches_stm32c5() -> None:
+    uno = FW_DIR.parent / "arduino-uno_nejiquad" / "src"
+    for name in ("frame.c", "frame.h"):
+        # 先頭1行(コピーである旨のコメント)以外は同じであること
+        copy = (uno / name).read_text(encoding="utf-8").split("\n", 1)[1]
+        assert copy == (FW_DIR / "src" / name).read_text(encoding="utf-8"), name
 
 
 def _parse(harness: Path, data: bytes) -> list[tuple[int, list[int]]]:
@@ -45,6 +54,7 @@ def _parse(harness: Path, data: bytes) -> list[tuple[int, list[int]]]:
     return frames
 
 
+@needs_cc
 def test_firmware_encode_matches_pc(harness: Path) -> None:
     rng = random.Random(0)
     for _ in range(20):
@@ -61,6 +71,7 @@ def test_firmware_encode_matches_pc(harness: Path) -> None:
         assert p.pop_frame() == (50, values)
 
 
+@needs_cc
 def test_firmware_parses_pc_frames_with_noise(harness: Path) -> None:
     rng = random.Random(1)
     expected = []
@@ -79,6 +90,7 @@ def test_firmware_parses_pc_frames_with_noise(harness: Path) -> None:
     assert got == expected
 
 
+@needs_cc
 def test_firmware_resyncs_inside_truncated_frame(harness: Path) -> None:
     good = encode_frame(50, list(range(24)))
     # 途中で切れたフレームの直後に正しいフレームが来ても拾えること

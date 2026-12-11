@@ -1,20 +1,26 @@
-# NejiQuad 用 XIAO STM32C5 ファームのビルド確認(書き込みはしない)
+# NejiQuad 用ファーム(XIAO STM32C5 版・Arduino Uno 暫定版)のビルド確認(書き込みはしない)
 name: nejiquad-firmware
 
 on:
   push:
     paths:
       - "firmware/xiao-stm32c5_nejiquad/**"
+      - "firmware/arduino-uno_nejiquad/**"
       - "test/test_nejiquad_firmware_frame.py"
       - ".github/workflows/nejiquad-firmware.yml"
   pull_request:
     paths:
       - "firmware/xiao-stm32c5_nejiquad/**"
+      - "firmware/arduino-uno_nejiquad/**"
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [xiao-stm32c5_nejiquad, arduino-uno_nejiquad]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,16 +29,16 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: pio-${{ runner.os }}-${{ hashFiles('firmware/xiao-stm32c5_nejiquad/platformio.ini') }}
+          key: pio-${{ runner.os }}-${{ matrix.project }}-${{ hashFiles(format('firmware/{0}/platformio.ini', matrix.project)) }}
       - name: PlatformIO を入れる
         run: pip install platformio
       - name: ビルド
-        working-directory: firmware/xiao-stm32c5_nejiquad
+        working-directory: firmware/${{ matrix.project }}
         run: pio run
       - uses: actions/upload-artifact@v4
         with:
-          name: nejiquad-stm32c5-firmware
-          path: firmware/xiao-stm32c5_nejiquad/.pio/build/*/firmware.*
+          name: ${{ matrix.project }}
+          path: firmware/${{ matrix.project }}/.pio/build/*/firmware.*
       - name: フレーム処理の互換テスト
         run: |
           pip install pytest

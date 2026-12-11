@@ -6,6 +6,7 @@
 > - NejiQuad(XIAO STM32C5 + PCA9685 + DS3218 x12 + IMU)用のデバイスプロファイル `nejiquad_stm32c5` を追加
 >   (スロット表は nejiquad_ros2 の `docs/ros2can_slots.md`)
 > - XIAO STM32C5 用ファームウェア `firmware/xiao-stm32c5_nejiquad/` を追加(PlatformIO + Zephyr、GUIのファーム生成の対象外)
+> - 基板ができるまでの暫定版として Arduino Uno + PCA9685 用ファーム `firmware/arduino-uno_nejiquad/` を追加(スロットは同じ)
 >
 > ROS パッケージ名は本家と同じ `ros2can` のままです(本家の更新を取り込みやすくするため)。
 

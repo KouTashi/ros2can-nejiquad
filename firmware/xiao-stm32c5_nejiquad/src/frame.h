@@ -16,6 +16,10 @@
 #define FRAME_PAYLOAD_LEN (FRAME_SLOT_COUNT * 2)
 #define FRAME_SIZE (3 + FRAME_PAYLOAD_LEN + 1)
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct frame_parser {
 	uint8_t buf[FRAME_SIZE];
 	size_t len;
@@ -33,5 +37,9 @@ bool frame_parser_feed(struct frame_parser *p, uint8_t byte, uint8_t *id,
 
 void frame_encode(uint8_t id, const int16_t slots[FRAME_SLOT_COUNT],
 		  uint8_t out[FRAME_SIZE]);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* NEJIQUAD_FRAME_H_ */
